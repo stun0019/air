@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>機票搜尋展示版</title>
+<title>便宜機票快速查詢</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -14,7 +14,7 @@
   }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 48px; }
   h1 { margin: 0 0 6px; font-size: 32px; }
-  .sub { color: #5b6b84; margin-bottom: 22px; }
+  .sub { color: #5b6b84; margin-bottom: 22px; line-height: 1.6; }
   .card {
     background: #fff;
     border: 1px solid #dce7f5;
@@ -25,7 +25,7 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: 1fr 44px 1fr 1fr 1fr;
+    grid-template-columns: 1fr 44px 1fr 1fr 1fr 1fr;
     gap: 12px;
     align-items: end;
   }
@@ -53,19 +53,15 @@
     align-items: center;
     margin-top: 16px;
   }
-  .options label { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-size: 15px; color: #17233b; }
-  .options input { width: auto; }
-  #search {
-    margin-left: auto;
-    border: 0;
-    background: #1677ff;
-    color: #fff;
-    padding: 13px 34px;
-    border-radius: 12px;
-    font-size: 17px;
-    font-weight: 700;
+  .options label {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+    font-size: 15px;
+    color: #17233b;
   }
-  #search:hover { background: #0f63d8; }
+  .options input { width: auto; }
   .calendar {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -76,59 +72,58 @@
     border: 1px solid #dce7f5;
     background: #fbfdff;
     border-radius: 12px;
-    padding: 10px 4px;
-    min-height: 66px;
+    padding: 14px 4px;
+    font-size: 17px;
+    font-weight: 700;
   }
-  .day .date { font-weight: 700; }
-  .day .price { font-size: 12px; color: #5b6b84; margin-top: 4px; }
-  .day.cheapest { background: #e7f8ee; border-color: #62c98a; }
-  .day.cheapest .price { color: #128a43; font-weight: 700; }
-  .day.selected { outline: 3px solid #1677ff; outline-offset: 1px; }
+  .day:hover { border-color: #1677ff; }
+  .day.selected { background: #1677ff; color: #fff; border-color: #1677ff; }
   .day:disabled { opacity: .35; cursor: not-allowed; }
   .empty { visibility: hidden; }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
-  .toolbar h2 { margin: 0 auto 0 0; font-size: 21px; }
-  .sort {
-    border: 1px solid #c9d8ec;
-    background: #fff;
-    padding: 9px 16px;
-    border-radius: 999px;
+  #summary {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.6;
+    margin-bottom: 16px;
   }
-  .sort.active { background: #1677ff; color: #fff; border-color: #1677ff; }
-  .flight {
+  .links {
     display: grid;
-    grid-template-columns: 1.2fr 2fr 1fr;
-    gap: 16px;
-    align-items: center;
-    border: 1px solid #dce7f5;
-    border-radius: 16px;
-    padding: 18px;
-    margin-bottom: 12px;
-    background: #fff;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
   }
-  .airline { font-weight: 800; font-size: 18px; }
-  .muted { color: #5b6b84; font-size: 13px; margin-top: 4px; }
-  .route { display: flex; align-items: center; gap: 14px; }
-  .time { font-size: 24px; font-weight: 800; }
-  .line { flex: 1; text-align: center; color: #5b6b84; font-size: 13px; }
-  .line::before, .line::after { content: " ───── "; color: #b9cbe2; }
-  .pricebox { text-align: right; }
-  .total { font-size: 26px; font-weight: 900; color: #e85d04; }
-  .notice { color: #8a6d1d; background: #fff7d6; border-radius: 12px; padding: 12px 14px; font-size: 14px; }
-  @media (max-width: 820px) {
+  .links a {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    padding: 16px 10px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    background: #1677ff;
+  }
+  .links a:nth-child(2) { background: #00a86b; }
+  .links a:nth-child(3) { background: #e85d04; }
+  .links a:hover { filter: brightness(.94); }
+  .tip {
+    margin-top: 16px;
+    color: #5b6b84;
+    line-height: 1.7;
+    font-size: 14px;
+  }
+  @media (max-width: 860px) {
     .grid { grid-template-columns: 1fr 44px 1fr; }
-    .grid > div:nth-child(4), .grid > div:nth-child(5) { grid-column: span 1; }
-    .flight { grid-template-columns: 1fr; }
-    .pricebox { text-align: left; }
-    #search { width: 100%; margin-left: 0; }
-    .day .price { font-size: 10px; }
+    .links { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>✈️ 機票搜尋</h1>
-  <div class="sub">選出發地、目的地、月份和人數，先看整月哪天最便宜，再點日期看航班。</div>
+  <h1>✈️ 便宜機票快速查詢</h1>
+  <div class="sub">
+    選好出發地、目的地、月份、人數和出發日期，再按下面的按鈕，
+    就會跳到免費比價網站看真實價格，不用付 API 費用。
+  </div>
 
   <section class="card">
     <div class="grid">
@@ -136,15 +131,19 @@
         <label for="origin">出發地</label>
         <select id="origin"></select>
       </div>
+
       <button id="swap" title="交換出發地與目的地">⇄</button>
+
       <div>
         <label for="destination">目的地</label>
         <select id="destination"></select>
       </div>
+
       <div>
         <label for="month">月份</label>
         <input type="month" id="month">
       </div>
+
       <div>
         <label for="passengers">人數</label>
         <select id="passengers">
@@ -156,60 +155,65 @@
           <option value="6">6 人</option>
         </select>
       </div>
+
+      <div>
+        <label for="tripDays">行程</label>
+        <select id="tripDays">
+          <option value="0">單程</option>
+          <option value="3">來回 3 天</option>
+          <option value="4" selected>來回 4 天</option>
+          <option value="5">來回 5 天</option>
+          <option value="7">來回 7 天</option>
+          <option value="10">來回 10 天</option>
+        </select>
+      </div>
     </div>
 
     <div class="options">
-      <label><input type="radio" name="trip" value="round" checked> 來回</label>
-      <label><input type="radio" name="trip" value="oneway"> 單程</label>
-      <label>
-        艙等
-        <select id="cabin" style="width:auto; padding:8px;">
-          <option value="1">經濟艙</option>
-          <option value="1.45">豪華經濟艙</option>
-          <option value="2.6">商務艙</option>
-        </select>
-      </label>
       <label><input type="checkbox" id="directOnly"> 只看直飛</label>
-      <button id="search">搜尋機票</button>
     </div>
   </section>
 
   <section class="card">
-    <div class="toolbar">
-      <h2 id="calendarTitle">整月最低價</h2>
-      <span class="muted">綠色是本月最便宜的一天，點日期可切換航班</span>
-    </div>
+    <h2 id="calendarTitle">選出發日期</h2>
     <div class="calendar" id="calendar"></div>
   </section>
 
   <section class="card">
-    <div class="toolbar">
-      <h2 id="resultTitle">航班結果</h2>
-      <button class="sort active" data-sort="cheap">最便宜</button>
-      <button class="sort" data-sort="fast">最快</button>
-      <button class="sort" data-sort="recommend">推薦</button>
+    <div id="summary"></div>
+
+    <div class="links">
+      <a id="googleLink" href="#" target="_blank" rel="noopener">用 Google Flights 查</a>
+      <a id="skyscannerLink" href="#" target="_blank" rel="noopener">用 Skyscanner 查</a>
+      <a id="kayakLink" href="#" target="_blank" rel="noopener">用 KAYAK 查</a>
     </div>
-    <div id="results"></div>
-    <div class="notice">展示版提醒：目前價格是模擬資料，只用來確認介面；接上機票 API 後，這裡會換成真實即時票價。</div>
+
+    <div class="tip">
+      建議查法：先開 Google Flights，看日期旁邊的價格，找出便宜的幾天；
+      再開 Skyscanner 比較廉價航空和旅行社價格。最後下單前，記得確認行李、稅金和退改票規定。
+    </div>
   </section>
 </div>
 
 <script>
 const airports = [
   ["TPE", "台北桃園"], ["TSA", "台北松山"], ["KHH", "高雄"], ["RMQ", "台中"],
-  ["NRT", "東京成田"], ["HND", "東京羽田"], ["KIX", "大阪關西"], ["OKA", "沖繩"],
-  ["ICN", "首爾仁川"], ["BKK", "曼谷"], ["SIN", "新加坡"], ["HKG", "香港"]
+  ["NRT", "東京成田"], ["HND", "東京羽田"], ["KIX", "大阪關西"],
+  ["NGO", "名古屋"], ["FUK", "福岡"], ["OKA", "沖繩"],
+  ["ICN", "首爾仁川"], ["PUS", "釜山"],
+  ["BKK", "曼谷"], ["SIN", "新加坡"], ["HKG", "香港"],
+  ["MNL", "馬尼拉"], ["KUL", "吉隆坡"], ["SGN", "胡志明市"], ["DAD", "峴港"]
 ];
 
 const $ = id => document.getElementById(id);
 let selectedDate = "";
-let sortMode = "cheap";
 
 function fillAirports(select) {
   select.innerHTML = airports.map(([code, name]) =>
     `<option value="${code}">${name} (${code})</option>`
   ).join("");
 }
+
 fillAirports($("origin"));
 fillAirports($("destination"));
 $("origin").value = "TPE";
@@ -218,216 +222,142 @@ $("destination").value = "NRT";
 const nextMonth = new Date();
 nextMonth.setMonth(nextMonth.getMonth() + 1);
 $("month").value =
-  nextMonth.getFullYear() + "-" + String(nextMonth.getMonth() + 1).padStart(2, "0");
-
-function hash(text) {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return Math.abs(h);
-}
-
-function money(n) {
-  return "NT$ " + Math.round(n).toLocaleString("zh-TW");
-}
-
-function routeKey() {
-  return $("origin").value + "-" + $("destination").value;
-}
-
-function dayPrice(dateText) {
-  const date = new Date(dateText + "T00:00:00");
-  let price = 4200 + (hash(routeKey() + dateText) % 6500);
-  if (date.getDay() === 0 || date.getDay() === 6) price *= 1.25;
-  return Math.round(price / 10) * 10;
-}
+  nextMonth.getFullYear() + "-" +
+  String(nextMonth.getMonth() + 1).padStart(2, "0");
 
 function airportName(code) {
   const found = airports.find(a => a[0] === code);
   return found ? found[1] : code;
 }
 
-function search() {
-  if ($("origin").value === $("destination").value) {
-    alert("出發地和目的地不能一樣");
-    return;
-  }
-  if (!$("month").value) {
-    alert("請先選月份");
-    return;
-  }
-
-  const [year, month] = $("month").value.split("-").map(Number);
-  const days = new Date(year, month, 0).getDate();
-  const today = new Date();
-  const todayText = today.getFullYear() + "-" +
-    String(today.getMonth() + 1).padStart(2, "0") + "-" +
-    String(today.getDate()).padStart(2, "0");
-
-  const prices = [];
-  for (let d = 1; d <= days; d++) {
-    const dateText = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    if (dateText >= todayText) prices.push({ dateText, price: dayPrice(dateText) });
-  }
-
-  if (!prices.length) {
-    alert("這個月份已經過去了，請選未來的月份");
-    return;
-  }
-
-  prices.sort((a, b) => a.price - b.price);
-  selectedDate = prices[0].dateText;
-
-  $("calendarTitle").textContent =
-    `${year} 年 ${month} 月｜${airportName($("origin").value)} → ${airportName($("destination").value)}`;
-
-  renderCalendar(year, month, days, todayText, prices[0].price);
-  renderFlights();
+function formatDate(date) {
+  return date.getFullYear() + "-" +
+    String(date.getMonth() + 1).padStart(2, "0") + "-" +
+    String(date.getDate()).padStart(2, "0");
 }
 
-function renderCalendar(year, month, days, todayText, cheapestPrice) {
+function addDays(dateText, days) {
+  const date = new Date(dateText + "T00:00:00");
+  date.setDate(date.getDate() + days);
+  return formatDate(date);
+}
+
+function shortDate(dateText) {
+  return dateText.slice(2).replaceAll("-", "");
+}
+
+function renderCalendar() {
+  if (!$("month").value) return;
+
+  const [year, month] = $("month").value.split("-").map(Number);
+  const daysInMonth = new Date(year, month, 0).getDate();
   const firstWeekday = new Date(year, month - 1, 1).getDay();
+  const todayText = formatDate(new Date());
+
+  const monthPrefix = `${year}-${String(month).padStart(2, "0")}-`;
+  if (!selectedDate.startsWith(monthPrefix)) {
+    selectedDate = monthPrefix + "15";
+    if (selectedDate < todayText) selectedDate = todayText;
+  }
+
+  $("calendarTitle").textContent = `選出發日期：${year} 年 ${month} 月`;
+
   let html = ["日", "一", "二", "三", "四", "五", "六"]
-    .map(d => `<div class="weekday">週${d}</div>`).join("");
+    .map(d => `<div class="weekday">週${d}</div>`)
+    .join("");
 
-  for (let i = 0; i < firstWeekday; i++) html += `<div class="empty"></div>`;
+  for (let i = 0; i < firstWeekday; i++) {
+    html += `<div class="empty"></div>`;
+  }
 
-  for (let d = 1; d <= days; d++) {
-    const dateText = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    const price = dayPrice(dateText);
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateText = monthPrefix + String(d).padStart(2, "0");
     const disabled = dateText < todayText;
-    const classes = [
-      "day",
-      price === cheapestPrice && !disabled ? "cheapest" : "",
-      dateText === selectedDate ? "selected" : ""
-    ].join(" ");
+    const selected = dateText === selectedDate ? "selected" : "";
 
     html += `
-      <button class="${classes}" ${disabled ? "disabled" : ""}
-        onclick="selectDate('${dateText}', ${year}, ${month}, ${days}, '${todayText}', ${cheapestPrice})">
-        <div class="date">${d}</div>
-        <div class="price">${disabled ? "已過去" : money(price)}</div>
+      <button class="day ${selected}" data-date="${dateText}" ${disabled ? "disabled" : ""}>
+        ${d}
       </button>`;
   }
 
   $("calendar").innerHTML = html;
-}
 
-function selectDate(dateText, year, month, days, todayText, cheapestPrice) {
-  selectedDate = dateText;
-  renderCalendar(year, month, days, todayText, cheapestPrice);
-  renderFlights();
-}
-
-function renderFlights() {
-  const passengers = Number($("passengers").value);
-  const cabinFactor = Number($("cabin").value);
-  const tripType = document.querySelector('input[name="trip"]:checked').value;
-  const basePrice = dayPrice(selectedDate);
-  const durationBase = 140 + (hash(routeKey()) % 190);
-
-  const airlines = [
-    ["中華航空", "CI"], ["長榮航空", "BR"], ["星宇航空", "JX"],
-    ["台灣虎航", "IT"], ["樂桃航空", "MM"], ["酷航", "TR"]
-  ];
-  const departures = ["07:10", "09:35", "12:20", "15:45", "18:30", "21:15"];
-  const factors = [1.08, 0.96, 1.18, 1.00, 0.92, 1.25];
-  const stopsList = [0, 0, 1, 0, 1, 0];
-
-  let flights = airlines.map(([name, code], i) => {
-    const stops = stopsList[i];
-    const duration = durationBase + (stops ? 95 : 0) + (i * 7 % 35);
-    const [h, m] = departures[i].split(":").map(Number);
-    const arrivalTotal = h * 60 + m + duration;
-    const arrival =
-      String(Math.floor(arrivalTotal / 60) % 24).padStart(2, "0") + ":" +
-      String(arrivalTotal % 60).padStart(2, "0");
-
-    let pricePerPerson = basePrice * factors[i] * cabinFactor;
-    if (tripType === "round") pricePerPerson *= 1.82;
-    pricePerPerson = Math.round(pricePerPerson / 10) * 10;
-
-    return {
-      name,
-      flightNo: code + (100 + hash(routeKey() + selectedDate + i) % 800),
-      departure: departures[i],
-      arrival,
-      nextDay: arrivalTotal >= 1440,
-      duration,
-      stops,
-      pricePerPerson,
-      total: pricePerPerson * passengers
-    };
+  document.querySelectorAll(".day").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedDate = button.dataset.date;
+      renderCalendar();
+      updateLinks();
+    });
   });
+}
 
-  if ($("directOnly").checked) {
-    flights = flights.filter(f => f.stops === 0);
-  }
+function updateLinks() {
+  const origin = $("origin").value;
+  const destination = $("destination").value;
+  const passengers = Number($("passengers").value);
+  const tripDays = Number($("tripDays").value);
+  const directOnly = $("directOnly").checked;
+  const returnDate = tripDays > 0 ? addDays(selectedDate, tripDays) : "";
 
-  if (sortMode === "cheap") flights.sort((a, b) => a.total - b.total);
-  if (sortMode === "fast") flights.sort((a, b) => a.duration - b.duration);
-  if (sortMode === "recommend") {
-    flights.sort((a, b) => (a.total / 100 + a.duration) - (b.total / 100 + b.duration));
-  }
-
-  const cabinName = $("cabin").selectedOptions[0].textContent;
-  $("resultTitle").textContent =
-    `${selectedDate}｜${airportName($("origin").value)} → ${airportName($("destination").value)}｜${passengers} 人｜${cabinName}`;
-
-  if (!flights.length) {
-    $("results").innerHTML = `<p class="muted">沒有符合條件的航班，試著取消「只看直飛」。</p>`;
+  if (origin === destination) {
+    $("summary").textContent = "出發地和目的地不能一樣，請重新選擇。";
+    $("googleLink").href = "#";
+    $("skyscannerLink").href = "#";
+    $("kayakLink").href = "#";
     return;
   }
 
-  $("results").innerHTML = flights.map(f => `
-    <article class="flight">
-      <div>
-        <div class="airline">${f.name}</div>
-        <div class="muted">${f.flightNo}｜含 20kg 托運行李</div>
-        <div class="muted">${tripType === "round" ? "來回票" : "單程票"}</div>
-      </div>
-      <div class="route">
-        <div>
-          <div class="time">${f.departure}</div>
-          <div class="muted">${$("origin").value}</div>
-        </div>
-        <div class="line">
-          ${Math.floor(f.duration / 60)} 小時 ${f.duration % 60} 分<br>
-          ${f.stops === 0 ? "直飛" : "轉機 1 次"}
-        </div>
-        <div>
-          <div class="time">${f.arrival}${f.nextDay ? " +1" : ""}</div>
-          <div class="muted">${$("destination").value}</div>
-        </div>
-      </div>
-      <div class="pricebox">
-        <div class="total">${money(f.total)}</div>
-        <div class="muted">總價｜每人 ${money(f.pricePerPerson)}</div>
-      </div>
-    </article>
-  `).join("");
+  $("summary").textContent =
+    `${airportName(origin)} → ${airportName(destination)}｜` +
+    `${selectedDate} 出發` +
+    (returnDate ? `，${returnDate} 回來` : "，單程") +
+    `｜${passengers} 人` +
+    (directOnly ? "｜只看直飛" : "");
+
+  const googleQuery =
+    `Flights from ${origin} to ${destination} on ${selectedDate}` +
+    (returnDate ? ` returning ${returnDate}` : " one way") +
+    (directOnly ? " nonstop" : "") +
+    ` ${passengers} ${passengers === 1 ? "passenger" : "passengers"}`;
+
+  $("googleLink").href =
+    "https://www.google.com/travel/flights?q=" +
+    encodeURIComponent(googleQuery) +
+    "&hl=zh-TW&gl=TW&curr=TWD";
+
+  $("skyscannerLink").href =
+    `https://www.skyscanner.com.tw/transport/flights/` +
+    `${origin.toLowerCase()}/${destination.toLowerCase()}/` +
+    `${shortDate(selectedDate)}/` +
+    (returnDate ? `${shortDate(returnDate)}/` : "") +
+    `?adultsv2=${passengers}&cabinclass=economy` +
+    `&rtn=${returnDate ? 1 : 0}` +
+    `&preferdirects=${directOnly}`;
+
+  $("kayakLink").href =
+    `https://www.kayak.com/flights/${origin}-${destination}/${selectedDate}` +
+    (returnDate ? `/${returnDate}` : "") +
+    `/${passengers}adults?sort=price_a` +
+    (directOnly ? "&fs=stops=0" : "");
+}
+
+function refresh() {
+  renderCalendar();
+  updateLinks();
 }
 
 $("swap").addEventListener("click", () => {
   const temp = $("origin").value;
   $("origin").value = $("destination").value;
   $("destination").value = temp;
+  updateLinks();
 });
 
-$("search").addEventListener("click", search);
+["origin", "destination", "month", "passengers", "tripDays", "directOnly"]
+  .forEach(id => $(id).addEventListener("change", refresh));
 
-document.querySelectorAll(".sort").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".sort").forEach(b => b.classList.remove("active"));
-    button.classList.add("active");
-    sortMode = button.dataset.sort;
-    renderFlights();
-  });
-});
-
-search();
+refresh();
 </script>
 </body>
 </html>
